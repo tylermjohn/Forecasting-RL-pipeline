@@ -1,0 +1,72 @@
+# Forecasting Pipeline Configuration
+
+# Model Configuration
+model:
+  name: "meta-llama/Llama-3.2-3B"
+  # Options: any HuggingFace model ID
+  # Examples:
+  #   - "meta-llama/Llama-3.2-1B"
+  #   - "meta-llama/Llama-3.2-3B"
+  #   - "meta-llama/Meta-Llama-3-8B"
+  load_in_8bit: true
+  load_in_4bit: false
+  device: "auto"  # "cuda", "cpu", or "auto"
+
+# Data Sources
+platforms:
+  - "manifold"
+  # - "metaculus"
+  # - "polymarket"
+
+# API Keys (optional, for submitting forecasts)
+api_keys:
+  manifold: null
+  metaculus: null
+  polymarket: null
+
+# Question Filtering
+filtering:
+  min_traders: 5
+  min_description_length: 100
+  max_days_until_resolution: 7
+  require_resolution_criteria: true
+  avoid_extreme_probabilities: true
+  extreme_threshold: 0.05
+  binary_only: true
+  min_volume: 0.0
+
+# Pipeline Settings
+pipeline:
+  max_questions_per_day: 50
+  check_interval_hours: 24
+  output_dir: "./forecasting_output"
+
+# Training Configuration
+training:
+  reward_type: "brier"  # "brier", "log_score", "calibration", or "combined"
+  learning_rate: 1.41e-5
+  batch_size: 8
+  mini_batch_size: 2
+  gradient_accumulation_steps: 1
+  ppo_epochs: 4
+  min_resolved_for_training: 8
+
+# Reward Weights (for combined reward type)
+reward_weights:
+  brier: 0.6
+  log_score: 0.3
+  calibration: 0.1
+
+# Logging
+logging:
+  level: "INFO"  # "DEBUG", "INFO", "WARNING", "ERROR"
+  save_predictions: true
+  save_training_metrics: true
+  checkpoint_frequency: 10  # Save checkpoint every N training batches
+
+# Advanced Settings
+advanced:
+  enable_caching: true
+  cache_ttl_hours: 24
+  max_retries: 3
+  timeout_seconds: 30
